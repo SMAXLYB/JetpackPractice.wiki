@@ -1,12 +1,12 @@
-Navigation
-单Activity嵌套多个fragment的UI架构模式，使用navigation需要添加依赖库
-Navigation主要元素
-Navigation Graph：新型xml资源文件(xml/navigation)，包含fragment/activity页面以及页面之间的关系
-Destination：代表fragment或者activity
-NavHostFragment：特殊的fragment，是其他fragment的容器
-NavController：一个对象，在代码中完成页面的具体切换工作
-关系：NavController负责带你到Navigation Graph中的一个fragment，而NavHostFragment负责将这个fragment展示出来
-如何使用：
+## Navigation
+> 单Activity嵌套多个fragment的UI架构模式，使用navigation需要添加依赖库
+* Navigation主要元素
+* * Navigation Graph：新型xml资源文件(xml/navigation)，包含fragment/activity页面以及页面之间的关系
+* * Destination：代表fragment或者activity
+* * NavHostFragment：特殊的fragment，是其他fragment的容器
+* * NavController：一个对象，在代码中完成页面的具体切换工作
+* * * 关系：NavController负责带你到Navigation Graph中的一个fragment，而NavHostFragment负责将这个fragment展示出来
+* 如何使用：
 新建Navigation Graph资源文件，在activity布局文件中新增fragment标签，作为其他fragment的容器，并指明以下属性
 声明这是特殊的Fragment：Name = androidx.navigation.fragment.NavHostFragment
 Fragment会处理系统返回键：defaultNavHost = true
