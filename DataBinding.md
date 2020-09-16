@@ -1,0 +1,11 @@
+## DataBinding
+> 页面承担了查找UI控件的责任，DataBinding的出现承担了原本属于页面的工作，使得页面和布局的耦合度进一步降低。
+* 如何使用：
+  1. 添加依赖
+  2. 获得控件：在布局文件外层加入<layout>标签，build之后会生成xxxBinding类，在页面中无需findViewById()，直接binding.setContentView()后，就可以通过binding直接获得控件
+  3. 传递数据：布局文件中<layout>标签新增<data>标签，在<data>标签中新增<variable>，在页面中即可传入数据，在布局中使用表达式@{}即可使用数据，当数据改变时，会自动修改UI
+  4. 引入布局：在<include>标签中，使用app自定义属性，即可将数据传入布局，引入的布局也要新增<layout>标签
+  5. 自定义BindingAdapter：新增方法，方法使用@BindingAdapter(xx)注解，方法第一个参数必须为当前View，其他参数可以自己设置，在布局中即可使用app引入自定义属性
+  6. 双向绑定：使用@={}引用可观察字段
+     1. 第一种方式：自定义类继承自BaseObservable，字段需要添加getter和setter，setter需要调用notifyPropertyChanged()，getter需要@Bindable注解
+     2. 第二种方式：使用observableFiled包装字段
