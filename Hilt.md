@@ -15,7 +15,7 @@ public abstract class Hilt_MainApplication extends Application implements Genera
   private final ApplicationComponentManager componentManager = new ApplicationComponentManager(new ComponentSupplier() {
     @Override
     public Object get() {
-      // 这里生成了一个类似于单例的容器
+      // component负责把module提供的依赖注入到@inject标记的地方
       return DaggerMainApplication_HiltComponents_SingletonC.builder()
           // 保存了applicationContext，后续如果要访问applicationContext，将会从这里取
           // ApplicationContextModule是hilt自带的类，不是用户写的，因为只提供appilcationContext，没有其他逻辑
@@ -38,7 +38,7 @@ public abstract class Hilt_MainApplication extends Application implements Genera
   @CallSuper
   @Override
   public void onCreate() {
-    // 这里MainApplication_GeneratedInjector是一个接口，接口注入application
+    // 这里MainApplication_GeneratedInjector是一个接口，和Dragger是一样的，如果application本身也有字段要依赖注入，那么赋值的操作就是在这里完成的
     ((MainApplication_GeneratedInjector) generatedComponent()).injectMainApplication(UnsafeCasts.<MainApplication>unsafeCast(this));
     super.onCreate();
   }
