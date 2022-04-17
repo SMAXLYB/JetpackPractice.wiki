@@ -29,7 +29,6 @@ public abstract class Hilt_MainApplication extends Application implements Genera
     return componentManager;
   }
 
-  // 获取上面的单例容器
   @Override
   public final Object generatedComponent() {
     return this.componentManager().generatedComponent();
