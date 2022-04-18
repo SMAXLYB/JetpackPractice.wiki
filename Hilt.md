@@ -1,7 +1,7 @@
 ## Hilt
 > Hilt是一个依赖注入库，具体什么是依赖注入、怎么使用请看[官方文档](https://developer.android.com/training/dependency-injection/hilt-android)，这里只进行大致的原理讲解。
 ### 注解使用
-#### @HiltAndroidApp
+#### 1.@HiltAndroidApp
 在Application类中标记@@HiltAndroidApp触发代码生成，例如：
 ```kotlin
 @HiltAndroidApp
@@ -54,8 +54,8 @@ public final class MainApplication extends Hilt_MainApplication {
 }
 ```
 
-#### @Inject
-依赖注入的方式可以分为2种，一种是构造函数注入(constructor)，另一种是字段注入（setter，注入的时机要尽可能的早，避免访问到null），还有就是方法注入（很少使用，不提），使用@Inject注解指定注入依赖项的方式，但具体谁来提供这个依赖暂时不用管。例子：
+#### 2.@Inject
+依赖注入的方式可以分为3种，一种是构造函数注入(constructor)，另一种是字段注入（setter，注入的时机要尽可能的早，避免访问到null），还有就是方法注入（和字段注入差不多），使用@Inject注解指定注入依赖项的方式，但具体谁来提供这个依赖暂时不用管。例子：
 ```kotlin
 public class Car {
 
@@ -69,3 +69,17 @@ public class Car {
    @Inject void install(Windshield windshield, Trunk trunk) { ... }
 }
 ```
+
+#### 3.@AndroidEntryPoint
+在Android中，可以为以下类提供注入：
+- Application（其中通过使用 @HiltAndroidApp）
+- Activity
+- Fragment
+- View
+- Service
+- BroadcastReceiver
+```kotlin
+@AndroidEntryPoint
+class ExampleActivity : AppCompatActivity() { ... }
+```
+生成的代码如下：
