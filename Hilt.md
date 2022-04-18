@@ -83,3 +83,36 @@ public class Car {
 class ExampleActivity : AppCompatActivity() { ... }
 ```
 生成的代码如下：
+```kotlin
+@Generated("dagger.hilt.android.processor.internal.androidentrypoint.ActivityGenerator")
+public abstract class Hilt_MainActivity extends AppCompatActivity implements GeneratedComponentManager<Object> {
+  private volatile ActivityComponentManager componentManager;
+  private final Object componentManagerLock = new Object();
+
+  @CallSuper
+  @Override
+  protected void onCreate(@Nullable Bundle savedInstanceState) {
+    // 这里同样生成了一个component，用来注入activity里面的字段
+    ((MainActivity_GeneratedInjector) generatedComponent()).injectMainActivity(UnsafeCasts.<MainActivity>unsafeCast(this));
+    super.onCreate(savedInstanceState);
+  }
+
+  @Override
+  public final Object generatedComponent() {
+    return componentManager().generatedComponent();
+  }
+
+  protected final ActivityComponentManager componentManager() {
+    if (componentManager == null) {
+      synchronized (componentManagerLock) {
+        if (componentManager == null) {
+          componentManager = new ActivityComponentManager(this);
+        }
+      }
+    }
+    return componentManager;
+  }
+}
+```
+
+#### 4.@ViewModelInect
