@@ -112,7 +112,142 @@ public abstract class Hilt_MainActivity extends AppCompatActivity implements Gen
     }
     return componentManager;
   }
+  
+  // 这里复写了viewmodelFractory, fragment也是
+  @Override
+  public ViewModelProvider.Factory getDefaultViewModelProviderFactory() {
+    return DefaultViewModelFactories.getActivityFactory(this);
+  }
 }
 ```
 
-#### 4.@ViewModelInect
+#### 4.@HiltViewModel
+在activity或者fragment注入viewmodel和注入其他字段不一样，viewmodel是要通过宿主拿到的。在创建的时候使用了by viewmodels:
+```kotlin
+@HiltViewModel
+public class DonutViewModel {
+   public DonutViewModel(@Assisted SavedStateHandle handle, RecipeRepository repository) {
+   ...
+   }
+}
+
+```
+```kotlin
+@AndroidEntryPoint
+class StatisticsFragment : Fragment() {
+    private val viewModel by viewModels<DonutViewModel>()
+    ...
+}
+```
+```kotlin
+@MainThread
+public fun <VM : ViewModel> Fragment.createViewModelLazy(
+    viewModelClass: KClass<VM>,
+    storeProducer: () -> ViewModelStore,
+    // 这里一直传的是空
+    factoryProducer: (() -> Factory)? = null
+): Lazy<VM> {
+    val factoryPromise = factoryProducer ?: {
+        // 会使用这个来反射调构造函数创建viewmoel, activity也是一样的
+        defaultViewModelProviderFactory
+    }
+    return ViewModelLazy(viewModelClass, storeProducer, factoryPromise)
+}
+```
+#### 5.@Named/@Qualifier
+如果在module里面提供相同的返回值，就要用限定符进行区分:
+```kotlin
+ @Module
+ @InstallIn(ActivityComponent::class)
+ object AnalyticsModule {
+    @Named(NAME_TITLE)
+    @Provides
+    fun testNamed(): String {
+        return "原始Named限定符标题"
+    }
+
+    @Named(NAME_DESC)
+    @Provides
+    fun test1Named(): String {
+        return "原始Named限定符描述"
+    }
+ }
+
+```
+```kotlin
+@Module
+ @InstallIn(ActivityComponent::class)
+ object AnalyticsModule {
+
+    @Qualifier
+    @Retention(AnnotationRetention.BINARY)
+    annotation class QualifierTitle
+
+    @Qualifier
+    @Retention(AnnotationRetention.BINARY)
+    annotation class QualifierDesc
+
+     @QualifierTitle
+     @Provides
+     fun testQualifier(): String {
+         return "原始Qualifier标题"
+     }
+
+     @QualifierDesc
+     @Provides
+     fun test1Qualifier(): String {
+         return "原始Qualifier描述"
+     }
+ }
+
+```
+```kotlin
+// 第一种 Name方式
+data class FakeService @Inject constructor(@Named(NAME_TITLE) var title: String, @Named(NAME_DESC) val des: String)
+// 第二种
+data class Fake1Service @Inject constructor(@AnalyticsModule.QualifierTitle var title: String, @AnalyticsModule.QualifierDesc var des: String)
+```
+#### 6.@Binds
+```kotlin
+//第一步：提供了一个接口`AnalyticsService`
+interface AnalyticsService {
+  fun analyticsMethods()
+}
+//第二步：`AnalyticsServiceImpl`实现`AnalyticsService`接口，并实现内部方法
+class AnalyticsServiceImpl @Inject constructor(
+  ...
+) : AnalyticsService { ... }
+//第三步：可能还存在一个`AnalyticsServiceImpl_Test`也实现`AnalyticsService`接口，并实现内部方法
+class AnalyticsServiceImpl_Test @Inject constructor(
+  ...
+) : AnalyticsService { ... }
+
+@Module
+@InstallIn(ActivityComponent::class)
+abstract class AnalyticsModule {
+  //第三步：通过`@Binds`将告知`AnalyticsService`的实现为`AnalyticsServiceImpl`而不是‘AnalyticsServiceImpl_Test’ 
+  @Binds
+  abstract fun bindAnalyticsService(
+    analyticsServiceImpl: AnalyticsServiceImpl
+  ): AnalyticsService
+}
+```
+
+#### 7.@Provides
+如果无法通过构造函数进行注入，比如第三方库，或者通过builder来创建等等：
+```kotlin
+@Provides
+fun provideOkHttpClient(): OkHttpClient {
+    return OkHttpClient.Builder()
+        .build()
+}
+
+@Provides
+fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
+     return Retrofit.Builder()
+         .baseUrl(BASE_URL)
+         .client(okHttpClient)
+         .addConverterFactory(GsonConverterFactory.create())
+         .build()
+}
+```
