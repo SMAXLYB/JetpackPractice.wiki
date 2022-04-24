@@ -9,3 +9,6 @@
   6. 双向绑定：使用@={}引用可观察字段
      1. 第一种方式：自定义类继承自BaseObservable，字段需要添加getter和setter，setter需要调用notifyPropertyChanged()，getter需要@Bindable注解
      2. 第二种方式：使用observableFiled包装字段
+* 相关注解
+  1. @BindingMethod(type:哪个view，attribute:哪个属性，method: 哪个方法)，如果xml中使用了android:hint，默认会绑定setHint方法，如果没有找到就会报错，所以要另外编写一个类，然后添加注解去调指明绑定哪个方法，一般和@BindingMethods共同配合使用，具体例子可以看ImageViewBindingAdapter
+  2. 添加依赖
