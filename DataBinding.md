@@ -11,4 +11,20 @@
      2. 第二种方式：使用observableFiled包装字段
 * 相关注解
   1. @BindingMethod(type:哪个view，attribute:哪个属性，method: 哪个方法)，如果xml中使用了android:hint，默认会绑定setHint方法，如果没有找到就会报错，所以要另外编写一个类，然后添加注解去调指明绑定哪个方法，一般和@BindingMethods共同配合使用，具体例子可以看ImageViewBindingAdapter
-  2. 添加依赖
+  2. @BindingAdapter，当xml中没有你要的属性android:xxxx, 那么可以自己定义一个方法，当绑定的数据改变的时候会调这个方法，具体例子看TextViewBindingAdapter
+  3. @BindingConversion，单向绑定，如果一个属性需要drawable，但是你的类型时int，那么进行绑定的时候需要转换数据，另写一个方法，入参和返回值要对应，然后添加注解，具体例子看Converters
+  4. @InverseMethod，上面是针对单向的，如果是双向，那么xml属性改变的时候会给你的类型赋值，也就是drawable到int，同样也需要转换，具体例子：
+```kotlin
+@InverseMethod("convertIntToString")
+public static int convertStringToInt(String value) {
+    try {
+        return Integer.parseInt(value);
+    } catch (NumberFormatException e) {
+        return -1;
+    }
+}
+public static String convertIntToString(int value) {
+    return String.valueOf(value);
+}
+```
+  5. @
